@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="{{lang}}">
+<head>
+  <meta charset="UTF-8" />
+  <title>Demande de Titre Foncier — {{ownerName}}</title>
+  <style>
+    @page { size: A4; margin: 15mm 20mm; }
+    * { box-sizing: border-box; }
+    body { font-family: 'Times New Roman', Times, serif; font-size: 10.5pt; color: #111; margin: 0; }
+
+    /* ── Letterhead ─────────────────── */
+    .letterhead {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      font-size: 8.5pt;
+      line-height: 1.45;
+    }
+    .letterhead-right { text-align: right; }
+    .lh-title { font-weight: bold; font-size: 9pt; text-transform: uppercase; }
+
+    .center-header {
+      text-align: center;
+      margin: 8px 0 4px;
+      font-size: 8.5pt;
+    }
+    .timbre { text-align: center; font-style: italic; font-size: 8pt; margin: 0 0 4px; }
+
+    /* ── Doc Title ──────────────────── */
+    .doc-title { text-align: center; margin: 10px 0 2px; }
+    .doc-title .fr { font-size: 13pt; font-weight: bold; text-transform: uppercase; }
+    .doc-title .en { font-size: 10.5pt; font-weight: bold; text-transform: uppercase; }
+    .subtitle { text-align: center; font-size: 8pt; font-style: italic; margin: 2px 0 10px; }
+    .divider { border-bottom: 1.5px solid #111; margin: 6px 0 10px; }
+
+    /* ── Field rows ─────────────────── */
+    .field-row { margin: 4px 0; font-size: 10pt; line-height: 1.7; }
+    .field-fr { font-weight: bold; font-size: 9.5pt; }
+    .field-en { font-style: italic; font-size: 9pt; color: #333; }
+    .fill { display: inline-block; border-bottom: 1.5px dotted #555; min-width: 180px; vertical-align: bottom; margin: 0 3px; padding-bottom: 1px; }
+    .fill.sm { min-width: 80px; }
+    .fill.md { min-width: 140px; }
+    .fill.lg { min-width: 220px; }
+    .fill.xl { min-width: 300px; }
+    .fill.full { display: block; width: 100%; margin: 3px 0; border-bottom: 1.5px dotted #555; }
+
+    /* ── Two-col grid ───────────────── */
+    .grid-2 { display: flex; gap: 20px; margin: 4px 0; }
+    .grid-cell { flex: 1; }
+
+    /* ── Boundaries table ───────────── */
+    .boundaries-section { margin: 8px 0; }
+    .boundaries-label { font-weight: bold; font-size: 9.5pt; margin-bottom: 4px; }
+    .boundary-grid { display: flex; gap: 20px; }
+    .boundary-col { flex: 1; }
+    .b-row { margin: 3px 0; font-size: 9.5pt; }
+    .or-col { flex: 0; display: flex; align-items: center; font-size: 12pt; font-weight: bold; padding: 0 10px; }
+
+    /* ── Declaration ────────────────── */
+    .declaration { font-size: 9pt; margin: 10px 0; line-height: 1.6; }
+    .declaration p { margin: 3px 0; }
+    .decl-checked { font-weight: bold; }
+
+    /* ── Signature block ────────────── */
+    .sig-row { display: flex; justify-content: flex-end; gap: 30px; margin-top: 20px; }
+    .sig-block { text-align: center; min-width: 160px; }
+    .sig-line { border-top: 1px solid #111; margin-top: 50px; padding-top: 3px; font-size: 9pt; }
+
+    /* ── Annexes ────────────────────── */
+    .annexes { margin: 12px 0; font-size: 9.5pt; }
+    .annexes-title { font-weight: bold; margin-bottom: 4px; }
+    .annexes ol { margin: 0; padding-left: 20px; }
+    .annexes li { margin: 2px 0; }
+
+    /* ── Page 2 – Joint owners ─────── */
+    .page-break { page-break-before: always; padding-top: 10px; }
+    .joint-owners { margin-top: 20px; }
+    .jo-title { font-weight: bold; font-size: 10pt; text-align: center; margin-bottom: 8px; }
+    .jo-table { width: 100%; }
+    .jo-table td { padding: 3px 6px; font-size: 9.5pt; }
+    .jo-num { width: 30px; font-weight: bold; }
+    .jo-name { border-bottom: 1px solid #333; width: 200px; }
+    .jo-sig { border-bottom: 1px solid #333; }
+
+    /* ── QR & footer ────────────────── */
+    .footer { font-size: 8pt; color: #555; text-align: center; margin-top: 16px; border-top: 1px solid #ccc; padding-top: 5px; }
+    .footnotes { font-size: 7.5pt; margin-top: 16px; border-top: 1px solid #888; padding-top: 5px; }
+    .footnotes p { margin: 1px 0; }
+  </style>
+</head>
+<body>
+
+<!-- ── Letterhead ─────────────────────────────────────────────────────── -->
+<div class="letterhead">
+  <div class="letterhead-left">
+    <div class="lh-title">REPUBLIQUE DU CAMEROUN</div>
+    PAX – TRAVAIL – PATRIE<br/>
+    MINISTERE DES DOMAINES ET DES AFFAIRES<br/>
+    FONCIERES<br/>
+    <br/>
+    DIRECTION DES AFFAIRES FONCIERES
+  </div>
+  <div style="text-align:center; flex:0; padding:0 20px;">
+    <div class="timbre" style="border: 1.5px solid #555; padding: 14px 18px; min-width: 90px; min-height: 60px; display:inline-block;">
+      Timbre Fiscal<br/>Fiscal Stamp
+    </div>
+  </div>
+  <div class="letterhead-right">
+    <div class="lh-title">REPUBLIC OF CAMEROON</div>
+    PEACE – WORK – FATHERLAND<br/>
+    MINISTRY OF STATE PROPERTY<br/>
+    AND LAND TENURE<br/>
+    <br/>
+    DEPARTEMENT OF LAND TENURE
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ── Document Title ─────────────────────────────────────────────────── -->
+<div class="doc-title">
+  <div class="fr">DEMANDE DE TITRE FONCIER</div>
+  <div class="en">APPLICATION FOR LAND CERTIFICATE</div>
+</div>
+<div class="subtitle">
+  Sur une parcelle du domaine national occupée ou exploitée (application de l'article II du décret n°76/165 du 27 avril 1976 sur les conditions d'obtention du titre foncier au cameroun.)<br/>
+  <em>Over a piece or parcel of developed or occupied National Land (In accordance with article II of decree No. 76/165 of 27th april 1976 establishing the conditions for obtaining land certificate)</em>
+</div>
+<div class="divider"></div>
+
+<!-- ── Applicant Section ───────────────────────────────────────────────── -->
+<div class="field-row">
+  <span class="field-fr">Nom et Prénoms du Requérant (en entier)</span>
+  <span class="fill xl">{{ownerName}}</span>
+  <br/>
+  <span class="field-en">Name of applicant (in full)</span>
+</div>
+
+<div class="field-row">
+  <span class="field-fr">Fils/Fille de</span>
+  <span class="fill lg">{{fatherName}}</span>
+  <span class="field-fr">et de</span>
+  <span class="fill lg">{{motherName}}</span>
+  <br/>
+  <span class="field-en">Son/Daughter of</span>
+  <span style="margin-left: 150px; font-style:italic; font-size:9pt;">and of</span>
+</div>
+
+<div class="field-row">
+  <span class="field-fr">Nationalité</span>
+  <span class="fill md">{{ownerNationality}}</span>
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  <span class="field-en">Nationality</span>
+</div>
+
+<div class="field-row">
+  <span class="field-fr">Date et lieu de naissance</span>
+  <span class="fill xl">{{ownerBirthDate}} — {{birthPlace}}</span>
+  <br/>
+  <span class="field-en">Date and place of Birth</span>
+</div>
+
+<div class="grid-2">
+  <div class="grid-cell">
+    <div class="field-fr">Profession <span class="fill md">{{occupation}}</span></div>
+    <div class="field-en">Occupation</div>
+  </div>
+  <div class="grid-cell">
+    <div class="field-fr">Domicile <span class="fill md">{{domicile}}</span></div>
+    <div class="field-en">Residence</div>
+  </div>
+</div>
+
+<div class="field-row">
+  <span class="field-fr">Adresse complète</span>
+  <span class="fill xl">{{ownerAddress}}</span>
+  <br/>
+  <span class="field-en">Full Address</span>
+</div>
+
+<div class="field-row">
+  <span class="field-fr">Situation de Famille&nbsp;: Marié, Célibataire, Polygame, Monogame</span>
+  <span class="fill md">{{maritalStatus}}</span>
+  <br/>
+  <span class="field-en">Marital Status: Married, Single, Polygamous, Monogamous</span>
+</div>
+
+<div class="field-row">
+  <span class="field-fr">Régime matrimonial (séparation ou communauté des biens)</span>
+  <span class="fill md">{{matrimonialSystem}}</span>
+  <br/>
+  <span class="field-en">Matrimonial system (separate or joint – possession of property)</span>
+</div>
+
+<!-- ── Location ───────────────────────────────────────────────────────── -->
+<div class="field-row" style="margin-top:8px;">
+  <span class="field-fr">Lieu de situation du terrain&nbsp;:</span>
+  <span class="field-en">Location of the plot:</span>
+</div>
+
+<div class="grid-2">
+  <div class="grid-cell">
+    <div class="field-fr">Arrondissement <span class="fill md">{{arrondissement}}</span></div>
+    <div class="field-en">Sub-Division/District</div>
+  </div>
+  <div class="grid-cell">
+    <div class="field-fr">Département <span class="fill md">{{division}}</span></div>
+    <div class="field-en">Division</div>
+  </div>
+</div>
+
+<!-- ── Boundaries ─────────────────────────────────────────────────────── -->
+<div class="boundaries-section">
+  <div class="boundaries-label">
+    Limites&nbsp;: <span style="font-weight:normal; font-style:italic; font-size:9pt;">Boundaries:</span>
+  </div>
+  <div class="boundary-grid">
+    <div class="boundary-col">
+      <div class="b-row">au NORD par <span class="fill lg">{{boundaryNorth}}</span></div>
+      <div class="b-row" style="font-style:italic;font-size:9pt;margin-left:10px;">Bounded on the NORTH by</div>
+      <div class="b-row">à l'Est par <span class="fill lg">{{boundaryEast}}</span></div>
+      <div class="b-row" style="font-style:italic;font-size:9pt;margin-left:10px;">On the East by</div>
+      <div class="b-row">à l'Ouest par <span class="fill lg">{{boundaryWest}}</span></div>
+      <div class="b-row" style="font-style:italic;font-size:9pt;margin-left:10px;">On the West by</div>
+      <div class="b-row">au Sud par <span class="fill lg">{{boundarySouth}}</span></div>
+      <div class="b-row" style="font-style:italic;font-size:9pt;margin-left:10px;">on the South by</div>
+    </div>
+    <div class="or-col">OR</div>
+    <div class="boundary-col" style="display:flex; align-items:center;">
+      <div style="border:1.5px solid #333; padding:10px 14px; font-size:9pt; font-style:italic; font-weight:bold;">
+        See preliminary Site plan attached
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Existing Developments ─────────────────────────────────────────── -->
+<div class="field-row">
+  <span class="field-fr">Ce que supporte le terrain&nbsp;: maison d'habitation&nbsp;; plantation de café&nbsp;; cacao, caoutchouc etc.</span>
+  <br/>
+  <span class="field-en">Existing developments on the land: house, buildings, permanent crops</span>
+  <span class="fill full">{{existingDevelopments}}</span>
+</div>
+
+<div class="field-row">
+  <span class="field-fr">Montant approximatif de l'investissement</span>
+  (a)<span class="fill md">{{investmentValueA}}</span> francs cfa
+  (b)<span class="fill md">{{investmentValueB}}</span> Francs CFA proposed
+  <br/>
+  <span class="field-en">Approximate value of Devepments Existing</span>
+</div>
+
+<div class="field-row">
+  <span class="field-fr">D'autres personnes habitent-elles le terrain&nbsp;?</span>
+  <span class="fill md">{{otherPersonsOnLand}}</span>
+  <br/>
+  <span class="field-en">Is the land occupied by other persons</span>
+</div>
+
+<div class="field-row">
+  <span class="field-fr">Ont-elles les mêmes droits que vous-mêmes&nbsp;?</span>
+  <span class="fill md">{{equalRights}}</span>
+  <br/>
+  <span class="field-en">Do they have equal rights with you</span>
+</div>
+
+<div class="field-row">
+  <span class="field-fr">Indiquer leurs noms et prénoms (voir verso)</span>
+  <br/>
+  <span class="field-en">Give their full names (see over leaf)</span>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ PAGE 2 – DECLARATION -->
+<div class="page-break"></div>
+
+<!-- ── Declaration ───────────────────────────────────────────────────── -->
+<div class="declaration">
+  <p>Je déclare à titre personnel / <em>I hereby declare as follows</em></p>
+
+  <p>Occuper ou exploiter(1) <span class="fill lg">{{occupationMode}}</span><br/>
+  <em>That I occupy or exploit the said land (1)</em></p>
+
+  <p>Et être depuis membre de la communauté villageoise de <span class="fill lg"></span><br/>
+  <em>And that I have been a member of the village community since</em></p>
+
+  <p>Ou bien être déchu de mes droits coutumiers reconnus par livret n° <span class="fill sm"></span> du <span class="fill sm"></span><br/>
+  <em>Or that I have lost my rights duly recognized by titled-deed(²)/No</em></p>
+
+  <p>Ou par jugement n° <span class="fill sm"></span> du <span class="fill sm"></span><br/>
+  <em>Or by judgement No</em> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <em>of</em></p>
+
+  <p style="margin-top:8px;">
+  Or by application des articles 4 et 5 de l'ordonnance 74/l du 6 juillet 1974 fixant le régime foncier au Cameroun (<sup>2</sup>).<br/>
+  <em>In application of articles 4 and 5 of ordinance 74/l of 6th July, 1974 establishing the rules governing land tenure in Cameroon.</em>
+  </p>
+
+  <p>— J'ai nettoyé le pourtour du terrain avant les travaux topographiques et de bornage et acheté les bornes nécessaires<br/>
+  <em>— That I have cleaned the surroundings of the land before demarcation and bought the necessary pillars</em></p>
+
+  <p>— Je déclare être seul auteur de toute ou partie de la mise en valeur terrain<br/>
+  <em>— That all developments on the land have been carried out by me</em></p>
+
+  <p style="margin-top:8px;">
+  Comptenu de ce qui précède je prie M. le Ministre chargé de Domaines de faire établir un titre foncier après les formalités légales.<br/>
+  <em>In consequence thereof I wish to request the Minister in charge of land to approve the issue of land certificate to me after the usual legal formalities.</em>
+  </p>
+
+  <p>d'usage sur le terrain décrit ci-dessus au nom de
+  <span class="fill xl">{{ownerName}}</span>
+  </p>
+
+  <p style="margin-top:8px; font-style:italic;">
+  Je soussigné certifié exacts, sous peine des sanctions prévues par la loi les renseignements énoncés plus haut.<br/>
+  <em>i the undersigned hereby certify under pain of punishment as provided by the law that the information given above is correct.</em>
+  </p>
+</div>
+
+<!-- ── Annexes ────────────────────────────────────────────────────────── -->
+<div class="annexes">
+  <div class="annexes-title">Pièces annexées / <em>Attached documents:</em></div>
+  <ol>
+    <li>preliminary Site Plan- in 4 copies</li>
+    <li>Land Acquisition Agreement (if any) - 3 Certified True Copies</li>
+  </ol>
+</div>
+
+<!-- ── Signature ──────────────────────────────────────────────────────── -->
+<div class="sig-row">
+  <div class="sig-block">
+    <div style="font-size:9pt;">Date <span class="fill md"></span></div>
+    <div class="sig-line">Signature</div>
+  </div>
+</div>
+
+<!-- ── Joint Owners ───────────────────────────────────────────────────── -->
+<div class="joint-owners">
+  <div class="jo-title">
+    Liste des personnes ayant les droits indivis sur le terrain demandé<br/>
+    <em>List of joint owners on the land applied for</em>
+  </div>
+  <table class="jo-table" cellspacing="0">
+    <tr><th colspan="3" style="text-align:center; padding:4px; font-size:9pt;">Signatures</th></tr>
+    {{jointOwnerRows}}
+  </table>
+</div>
+
+<!-- ── QR Code ────────────────────────────────────────────────────────── -->
+<div style="text-align:right; margin-top:20px;">
+  <img src="{{QR_CODE}}" alt="QR" style="width:56px;height:56px;border:1px solid #ccc;" />
+</div>
+
+<div class="footnotes">
+  <p>(1) Rayer la mention Inutile. <em>Delete as necessary</em></p>
+  <p>(2) joindre le livret ou le jugement précité. <em>Attach title-deed or judgment concerned</em></p>
+</div>
+
+<div class="footer">
+  Generated by DDHTL-MS — {{generatedAt}} &nbsp;|&nbsp; Direction des Affaires Foncières — Cameroun
+</div>
+
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="{{lang}}">
+<head>
+  <meta charset="UTF-8" />
+  <title>Application Form for Surveys — {{titleNumber}}</title>
+  <style>
+    @page { size: A4; margin: 20mm 22mm; }
+    * { box-sizing: border-box; }
+    body { font-family: 'Times New Roman', Times, serif; font-size: 10.5pt; color: #111; margin: 0; }
+
+    /* ── Letterhead ────────────── */
+    .letterhead {
+      display: flex;
+      justify-content: space-between;
+      font-size: 8.5pt;
+      line-height: 1.5;
+      margin-bottom: 6px;
+    }
+    .lh-title { font-weight: bold; text-transform: uppercase; font-size: 9pt; }
+    .letterhead-right { text-align: right; }
+
+    .to-line {
+      text-align: right;
+      font-weight: bold;
+      font-size: 9.5pt;
+      text-transform: uppercase;
+      margin: 10px 0 12px;
+      border-top: 1px solid #111;
+      border-bottom: 1px solid #111;
+      padding: 4px 0;
+    }
+
+    /* ── Doc title & checkboxes ── */
+    .app-title { font-weight: bold; font-size: 11pt; margin: 12px 0 6px; }
+    .checkbox-list { list-style: none; padding: 0; margin: 0 0 10px; }
+    .checkbox-list li { margin: 3px 0; font-size: 10.5pt; }
+    .checkbox-list li::before { content: '☐ '; font-size: 11pt; }
+    .checkbox-list li.checked::before { content: '☑ '; font-size: 11pt; }
+    .tick-note { font-style: italic; font-size: 9pt; margin: 4px 0 12px; }
+
+    /* ── Fields ────────────────── */
+    .field-row { margin: 4px 0; font-size: 10pt; }
+    .fill { display: inline-block; border-bottom: 1.5px dotted #555; min-width: 120px; vertical-align: bottom; margin: 0 3px; padding-bottom: 1px; }
+    .fill.sm { min-width: 60px; }
+    .fill.md { min-width: 120px; }
+    .fill.lg { min-width: 200px; }
+    .fill.xl { min-width: 280px; }
+    .fill.full { display: block; width: 100%; margin: 3px 0; }
+
+    .grid-2 { display: flex; gap: 20px; margin: 4px 0; }
+    .grid-cell { flex: 1; }
+
+    /* ── Done / signature ──────── */
+    .done-row { margin: 20px 0 6px; }
+    .sig-row { display: flex; justify-content: flex-end; gap: 20px; margin-top: 8px; }
+    .sig-block { text-align: center; }
+    .sig-line { border-top: 1px solid #111; margin-top: 50px; padding-top: 3px; font-size: 9pt; min-width: 150px; }
+
+    /* ── NB section ────────────── */
+    .nb-section { margin-top: 20px; font-size: 9.5pt; }
+    .nb-section strong { display: block; margin-bottom: 4px; }
+    .nb-section ul { margin: 0; padding-left: 18px; }
+    .nb-section li { margin: 2px 0; }
+
+    /* ── QR & footer ───────────── */
+    .footer { font-size: 8pt; color: #555; text-align: center; margin-top: 20px; border-top: 1px solid #ccc; padding-top: 5px; }
+    .footnote { font-size: 8pt; margin-top: 12px; font-style: italic; }
+  </style>
+</head>
+<body>
+
+<!-- ── Letterhead ─────────────────────────────────────────────────────── -->
+<div class="letterhead">
+  <div class="letterhead-left">
+    <div class="lh-title">MINISTERE DES DOMAINE, DU CADASTRE ET<br/>DES AFFAIRES FONCIERES</div>
+    DELEGATION REGIONAL/DEPARTEMENTAL DE<br/>
+    DU<span class="fill md">{{delegationDu}}</span><br/>
+    SERVICE REGIONAL/DEPARTEMENTAL<br/>
+    DE<span class="fill md">{{serviceDe}}</span>
+  </div>
+  <div class="letterhead-right">
+    <div class="lh-title">MINISTRY OF STATE PROPERTY, SURVEYS<br/>AND LAND TENURE</div>
+    REGIONAL/DIVISIONAL DELEGATION<br/>
+    OF<span class="fill md">{{delegationDu}}</span><br/>
+    REGIONAL/DIVISIONAL SERVICE<br/>
+    OF<span class="fill md">{{serviceDe}}</span><br/>
+  </div>
+</div>
+
+<!-- ── Addressee ──────────────────────────────────────────────────────── -->
+<div class="to-line">TO THE REGIONAL/DIVISIONAL CHIEF OF SURVEYS</div>
+
+<!-- ── Application Type ───────────────────────────────────────────────── -->
+<div class="app-title">APPLICATION FORM:</div>
+<ul class="checkbox-list">
+  <li class="{{checkPartitioning}}">Partitioning</li>
+  <li class="{{checkTotalTransfer}}">Total Transfer</li>
+  <li class="{{checkReestablishment}}">Re-establishment of Limits</li>
+  <li class="{{checkSitePlan}}">Site Plan</li>
+  <li class="{{checkBlockPlan}}">Block Plan</li>
+  <li class="{{checkDemarcation}}">Demarcation</li>
+</ul>
+<div class="tick-note">(Tick the box concerned)</div>
+
+<!-- ── Applicant Details ──────────────────────────────────────────────── -->
+<div class="field-row">
+  Name and Surname of Land Title's Owner
+  <span class="fill full">{{ownerName}}</span>
+</div>
+
+<div class="field-row">
+  Complete Address<span class="fill full">{{ownerAddress}}</span>
+</div>
+
+<div class="grid-2">
+  <div class="grid-cell">
+    I.D Card No.<span class="fill md">{{ownerNIN}}</span>
+  </div>
+  <div class="grid-cell">
+    Delivered On<span class="fill md">{{idDeliveredOn}}</span>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="grid-cell">
+    Request<span class="fill sm"></span>
+  </div>
+  <div class="grid-cell">
+    Of Land Title No.<span class="fill md">{{titleNumber}}</span>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="grid-cell">
+    Plot No.<span class="fill md">{{plotNumber}}</span>
+  </div>
+  <div class="grid-cell">
+    Block No.<span class="fill md">{{blockNumber}}</span>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="grid-cell">
+    In<span class="fill md">{{arrondissement}}</span>
+  </div>
+  <div class="grid-cell">
+    Sub division<span class="fill md"></span>
+  </div>
+</div>
+
+<div class="field-row">
+  Division<span class="fill full">{{division}}</span>
+</div>
+
+<div class="field-row">
+  Area of Main Land Title<span class="fill full">{{areaMainTitle}} m²</span>
+</div>
+
+<div class="field-row">
+  Area to Partition<span class="fill full">{{areaToPartition}} m²</span>
+</div>
+
+<div class="field-row">
+  On behalf of Mr./Mrs.<span class="fill full">{{onBehalfOf}}</span>
+</div>
+
+<div class="grid-2">
+  <div class="grid-cell">
+    Address<span class="fill lg">{{representativeAddress}}</span>
+  </div>
+  <div class="grid-cell">
+    I.D Card No.<span class="fill md">{{representativeNIN}}</span>
+  </div>
+</div>
+
+<div class="field-row">
+  Does the Land Title have a Layout Plan ?<span class="fill lg">{{hasLayoutPlan}}</span>
+</div>
+
+<div class="field-row">
+  Is the Plan approved<span class="fill xl">{{isPlanApproved}}</span>
+</div>
+
+<!-- ── Footnote ─────────────────────────────────────────────────────────── -->
+<div class="footnote">(1) Delete were inapplicable</div>
+
+<!-- ── Done & Signature ───────────────────────────────────────────────── -->
+<div class="done-row">
+  Done at <span class="fill lg">{{arrondissement}}</span>
+  On <span class="fill md">{{generatedDate}}</span>
+</div>
+
+<div class="sig-row">
+  <div class="sig-block">
+    <div class="sig-line">Signature of Land Title Owner<br/>{{ownerName}}</div>
+  </div>
+</div>
+
+<!-- ── NB Documents ────────────────────────────────────────────────────── -->
+<div class="nb-section">
+  <strong>NB &nbsp; Documents to submit when depositing the application</strong>
+  <ul>
+    <li>Certificate of Ownership</li>
+    <li>Mother Land Title</li>
+    <li>Layout Plan if any</li>
+  </ul>
+</div>
+
+<!-- ── QR Code ────────────────────────────────────────────────────────── -->
+<div style="text-align:right; margin-top:20px;">
+  <img src="{{QR_CODE}}" alt="QR" style="width:56px;height:56px;border:1px solid #ccc;" />
+  <div style="font-size:8pt; color:#555;">Land Title: {{titleNumber}}</div>
+</div>
+
+<div class="footer">
+  Generated by DDHTL-MS — {{generatedAt}} &nbsp;|&nbsp; Ministère des Domaines, du Cadastre et des Affaires Foncières — Cameroun
+</div>
+
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="{{lang}}">
+<head>
+  <meta charset="UTF-8" />
+  <title>Copy of Land Certificate No. {{titleNumber}}</title>
+  <style>
+    @page { size: A4; margin: 0; }
+
+    * { box-sizing: border-box; }
+
+    html,
+    body {
+      width: 210mm;
+      margin: 0;
+      background: #fff;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .page {
+      position: relative;
+      width: 210mm;
+      height: 297mm;
+      overflow: hidden;
+      page-break-after: always;
+      background: #fff;
+    }
+
+    .page:last-child {
+      page-break-after: auto;
+    }
+
+    .scan {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center center;
+      display: block;
+    }
+
+    .qr-overlay {
+      position: absolute;
+      bottom: 12mm;
+      right: 12mm;
+      z-index: 10;
+      background: rgba(255,255,255,0.92);
+      border: 1px solid #bbb;
+      border-radius: 4px;
+      padding: 4px;
+      width: 52px;
+      height: 52px;
+    }
+
+    .qr-overlay img {
+      width: 44px;
+      height: 44px;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <section class="page">
+    <img class="scan" src="{{landCertificatePage1}}" alt="Copy of Land Certificate cover" />
+  </section>
+
+  <section class="page">
+    <img class="scan" src="{{landCertificatePage2}}" alt="Abstract of the Certificate" />
+  </section>
+
+  <section class="page">
+    <img class="scan" src="{{landCertificatePage3}}" alt="First page property description" />
+  </section>
+
+  <section class="page">
+    <img class="scan" src="{{landCertificatePage4}}" alt="Allocation site plan" />
+  </section>
+
+  <section class="page">
+    <img class="scan" src="{{landCertificatePage5}}" alt="Land certificate back page" />
+    <div class="qr-overlay">
+      <img src="{{QR_CODE}}" alt="QR verification code" />
+    </div>
+  </section>
+</body>
+</html>
