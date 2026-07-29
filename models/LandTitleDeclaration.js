@@ -15,7 +15,6 @@ const landTitleSchema = new mongoose.Schema(
       unique: true,
       sparse: true, // allows multiple records with no parcel number (some land has no partitioning)
       trim: true,
-      default: null,
       index: true,
     },
     folioNumber: {

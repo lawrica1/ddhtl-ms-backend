@@ -18,8 +18,8 @@ router.post(
     body('email').isEmail().normalizeEmail(),
     body('username').notEmpty().trim().isAlphanumeric(),
     passwordField(),
-    body('role').isIn(['admin', 'clerk', 'archivist']),
-    body('institution').optional().isIn(['civil_status', 'land_tenure', 'both']),
+    body('role').isIn(['admin', 'verifier', 'field_agent']),
+    body('institution').optional().isIn(['land_tenure']),
   ],
   createUser
 );
@@ -28,8 +28,8 @@ router.put(
   '/:id',
   [
     body('email').optional().isEmail().normalizeEmail(),
-    body('role').optional().isIn(['admin', 'clerk', 'archivist']),
-    body('institution').optional().isIn(['civil_status', 'land_tenure', 'both']),
+    body('role').optional().isIn(['admin', 'verifier', 'field_agent']),
+    body('institution').optional().isIn(['land_tenure']),
     body('isActive').optional().isBoolean(),
     body('preferredLanguage').optional().isIn(['en', 'fr']),
   ],

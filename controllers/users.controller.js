@@ -6,10 +6,8 @@ const HTRFeedback = require('../models/HTRFeedback');
 const TrainingExample = require('../models/TrainingExample');
 const { writeAuditLog, getClientIp } = require('../middleware/audit');
 
-const normalizeInstitution = (role, institution) => {
-  if (role === 'admin') return 'both';
-  return institution === 'both' ? 'civil_status' : (institution || 'civil_status');
-};
+// Single-institution deployment (Land Tenure registry only).
+const normalizeInstitution = () => 'land_tenure';
 
 // ── GET /api/users ─────────────────────────────────────────────────────────────
 const listUsers = async (req, res, next) => {

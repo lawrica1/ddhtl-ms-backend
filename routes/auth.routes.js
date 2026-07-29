@@ -25,7 +25,7 @@ const { passwordField, newPasswordField } = require('../utils/validators');
  *               email: { type: string, format: email }
  *               password: { type: string, minLength: 8 }
  *               preferredLanguage: { type: string, enum: [en, fr] }
- *               institution: { type: string, enum: [civil_status, land_tenure] }
+ *               institution: { type: string, enum: [land_tenure] }
  *     responses:
  *       201: { description: Account created }
  *       400: { description: Validation failed }
@@ -41,7 +41,7 @@ router.post(
     body('email').isEmail().normalizeEmail(),
     passwordField(),
     body('preferredLanguage').optional().isIn(['en', 'fr']),
-    body('institution').optional().isIn(['civil_status', 'land_tenure']),
+    body('institution').optional().isIn(['land_tenure']),
   ],
   register
 );

@@ -11,16 +11,16 @@ router.use(authenticate);
 router.use(authorizeInstitution('land_tenure'));
 
 router.get('/', ctrl.search);
-router.get('/export/csv', authorize('admin', 'clerk'), ctrl.exportCSV);
+router.get('/export/csv', authorize('admin', 'verifier'), ctrl.exportCSV);
 router.get('/:id', ctrl.getOne);
 router.get('/:id/history', ctrl.getHistory);
 router.get('/:id/pdf', ctrl.getPDF);
-router.get('/:id/application-pdf', authorize('admin', 'clerk', 'archivist'), ctrl.generateApplicationPDF);
-router.post('/:id/survey-report', authorize('admin', 'clerk'), generateSurveyReport);
+router.get('/:id/application-pdf', authorize('admin', 'verifier', 'field_agent'), ctrl.generateApplicationPDF);
+router.post('/:id/survey-report', authorize('admin', 'verifier'), generateSurveyReport);
 
 router.post(
   '/',
-  authorize('admin', 'clerk'),
+  authorize('admin', 'verifier'),
   [
     body('titleNumber').notEmpty().trim(),
     body('parcelNumber').optional({ nullable: true, checkFalsy: true }).trim(),
@@ -45,7 +45,7 @@ router.post(
 
 router.put(
   '/:id',
-  authorize('admin', 'clerk'),
+  authorize('admin', 'verifier'),
   [
     body('titleNumber').optional().trim(),
     body('parcelNumber').optional().trim(),
@@ -62,7 +62,7 @@ router.put(
 
 router.post(
   '/:id/transfer',
-  authorize('admin', 'clerk'),
+  authorize('admin', 'verifier'),
   [
     body('newOwnerName').notEmpty().trim(),
     body('transferDate').isISO8601(),
@@ -81,7 +81,7 @@ router.delete(
 // Reject HTR record — verifier/admin only
 router.post(
   '/:id/reject',
-  authorize('admin', 'clerk'),
+  authorize('admin', 'verifier'),
   [body('reason').notEmpty().trim().withMessage('Rejection reason is required')],
   ctrl.reject
 );

@@ -8,11 +8,11 @@ const { authorize } = require('../middleware/rbac');
 router.use(authenticate);
 
 // Archivist, Clerk, Admin can view and create entries
-router.get('/', authorize('admin', 'clerk', 'archivist'), listEntries);
+router.get('/', authorize('admin', 'verifier', 'field_agent'), listEntries);
 
 router.post(
   '/',
-  authorize('admin', 'clerk', 'archivist'),
+  authorize('admin', 'verifier', 'field_agent'),
   [
     body('applicantName').notEmpty().trim().withMessage('Applicant name is required'),
     body('documentType').isIn(['land_title_application', 'transfer_request', 'survey_request', 'opposition', 'other']),
@@ -26,7 +26,7 @@ router.post(
 // Only admin/clerk can forward
 router.put(
   '/:id/forward',
-  authorize('admin', 'clerk'),
+  authorize('admin', 'verifier'),
   [
     body('forwardingStatus').isIn(['received', 'forwarded_to_surveyor', 'forwarded_to_registrar', 'forwarded_to_admin', 'completed', 'rejected']),
     body('forwardedTo').optional().trim(),

@@ -64,6 +64,8 @@ const createTask = async (req, res, next) => {
   try {
     const { titleId, taskType, areaToPartition, notes, assignedTo } = req.body;
 
+    if (!titleId) return res.status(400).json({ message: 'titleId is required.' });
+
     const title = await LandTitle.findById(titleId);
     if (!title) return res.status(404).json({ message: 'Land title not found.' });
 

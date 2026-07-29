@@ -9,9 +9,9 @@ const { makeToken } = require('../helpers/authHelper');
 const WorkflowTask = require('../../models/WorkflowTask');
 const LandTitle = require('../../models/LandTitleDeclaration');
 
-const { token: adminToken } = makeToken({ role: 'admin', institution: 'both' });
-const { token: clerkToken } = makeToken({ role: 'clerk', institution: 'land_tenure' });
-const { token: archivistToken } = makeToken({ role: 'archivist', institution: 'land_tenure' });
+const { token: adminToken } = makeToken({ role: 'admin', institution: 'land_tenure' });
+const { token: clerkToken } = makeToken({ role: 'verifier', institution: 'land_tenure' });
+const { token: archivistToken } = makeToken({ role: 'field_agent', institution: 'land_tenure' });
 
 const BASE = '/api/survey-tasks';
 
@@ -37,6 +37,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  if (mongoose.connection.readyState !== 1) return; // already disconnected by global teardown
   await LandTitle.findByIdAndDelete(testTitleId);
   await WorkflowTask.deleteMany({ titleId: testTitleId });
 });

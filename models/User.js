@@ -24,14 +24,17 @@ const userSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ['admin', 'clerk', 'archivist'],
+      enum: ['admin', 'verifier', 'field_agent'],
       required: [true, 'Role is required'],
     },
+    // Single-institution deployment: this system covers the Land Tenure
+    // registry only (see dissertation scope, §1.8). Kept as a field rather
+    // than removed outright since the API/UI still surface it.
     institution: {
       type: String,
-      enum: ['civil_status', 'land_tenure', 'both'],
+      enum: ['land_tenure'],
       required: [true, 'Institution is required'],
-      default: 'civil_status',
+      default: 'land_tenure',
     },
     preferredLanguage: {
       type: String,

@@ -7,6 +7,7 @@ const User = require('../models/User');
 const HTRFeedback = require('../models/HTRFeedback');
 const TrainingExample = require('../models/TrainingExample');
 const { writeAuditLog, getClientIp } = require('../middleware/audit');
+const { characterErrorRate, aggregateCER } = require('../utils/cer');
 const logger = require('../utils/logger');
 
 const allowedDocumentTypesForUser = (user) => {
@@ -167,7 +168,10 @@ const uploadAndProcess = async (req, res, next) => {
       // Non-blocking: continue to HTR when Gemini is temporarily down
     }
 
-    if (classification && (classification.documentType !== 'land_title' || classification.confidence < 0.5)) {
+    // Reject only when the classifier is confident this ISN'T a land certificate.
+    // Poor image quality (blur, low light) lowers confidence but should never by
+    // itself block extraction — the verifier reviews every field regardless.
+    if (classification && classification.documentType === 'unknown') {
       return res.status(422).json({
         message:
           'This document does not appear to be a Cameroonian land certificate (Titre Foncier). ' +
@@ -266,7 +270,10 @@ const uploadBatchAndProcess = async (req, res, next) => {
       logger.warn(`Batch classification unavailable — proceeding without gate: ${classErr.message}`);
     }
 
-    if (classification && (classification.documentType !== 'land_title' || classification.confidence < 0.5)) {
+    // Reject only when the classifier is confident this ISN'T a land certificate.
+    // Poor image quality (blur, low light) lowers confidence but should never by
+    // itself block extraction — the verifier reviews every field regardless.
+    if (classification && classification.documentType === 'unknown') {
       return res.status(422).json({
         message:
           'The uploaded documents do not appear to be Cameroonian land certificates (Titres Fonciers). ' +
@@ -413,11 +420,15 @@ const submitFeedback = async (req, res, next) => {
         userValue,
         confidenceScore: confidences?.[field] ?? null,
         wasCorrect,
+        cer: characterErrorRate(modelValue, userValue),
       });
     }
 
     const totalFields = fieldCorrections.length;
     const accuracyRate = totalFields > 0 ? Math.round((correctCount / totalFields) * 100) / 100 : null;
+    const characterErrorRateOverall = aggregateCER(
+      fieldCorrections.map((f) => ({ hypothesis: f.modelValue, reference: f.userValue }))
+    );
 
     const feedback = await HTRFeedback.create({
       userId: req.user._id,
@@ -429,6 +440,7 @@ const submitFeedback = async (req, res, next) => {
       totalFields,
       correctFields: correctCount,
       accuracyRate,
+      characterErrorRate: characterErrorRateOverall,
       savedDocumentId: savedDocumentId || null,
       reviewDurationMs: reviewDurationMs || null,
     });
@@ -437,6 +449,7 @@ const submitFeedback = async (req, res, next) => {
       message: 'Feedback recorded.',
       feedbackId: feedback._id,
       accuracyRate,
+      characterErrorRate: characterErrorRateOverall,
       correctFields: correctCount,
       totalFields,
     });
@@ -461,6 +474,7 @@ const getFeedbackStats = async (req, res, next) => {
           _id: '$documentType',
           count: { $sum: 1 },
           avgAccuracy: { $avg: '$accuracyRate' },
+          avgCER: { $avg: '$characterErrorRate' },
           avgConfidence: { $avg: '$overallConfidence' },
           needsReviewCount: { $sum: { $cond: [{ $lt: ['$overallConfidence', 0.5] }, 1, 0] } },
         },
@@ -478,6 +492,7 @@ const getFeedbackStats = async (req, res, next) => {
           totalOccurrences: { $sum: 1 },
           correctCount: { $sum: { $cond: ['$fieldCorrections.wasCorrect', 1, 0] } },
           avgConfidence: { $avg: '$fieldCorrections.confidenceScore' },
+          avgCER: { $avg: '$fieldCorrections.cer' },
         },
       },
       {
@@ -486,6 +501,7 @@ const getFeedbackStats = async (req, res, next) => {
           field: '$_id.field',
           accuracy: { $divide: ['$correctCount', '$totalOccurrences'] },
           avgConfidence: 1,
+          avgCER: 1,
           totalOccurrences: 1,
         },
       },

@@ -9,13 +9,13 @@ const { authorize, authorizeInstitution } = require('../middleware/rbac');
 router.use(authenticate);
 router.use(authorizeInstitution('land_tenure'));
 
-router.get('/', authorize('admin', 'clerk', 'archivist'), ctrl.listTasks);
-router.get('/:id/application-pdf', authorize('admin', 'clerk', 'archivist'), generateSurveyApplicationPDF);
-router.get('/:id', authorize('admin', 'clerk', 'archivist'), ctrl.getTask);
+router.get('/', authorize('admin', 'verifier', 'field_agent'), ctrl.listTasks);
+router.get('/:id/application-pdf', authorize('admin', 'verifier', 'field_agent'), generateSurveyApplicationPDF);
+router.get('/:id', authorize('admin', 'verifier', 'field_agent'), ctrl.getTask);
 
 router.post(
   '/',
-  authorize('admin', 'clerk'),
+  authorize('admin', 'verifier'),
   ctrl.upload.single('layoutPlan'),
   [
     body('titleId').notEmpty().withMessage('titleId is required'),
@@ -27,7 +27,7 @@ router.post(
 
 router.put(
   '/:id',
-  authorize('admin', 'clerk'),
+  authorize('admin', 'verifier'),
   ctrl.upload.single('layoutPlan'),
   [
     body('status').optional().isIn(['pending', 'in_progress', 'completed', 'cancelled']),

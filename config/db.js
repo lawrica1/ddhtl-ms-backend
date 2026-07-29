@@ -53,14 +53,16 @@ const ensureIndexes = async () => {
     )
   );
 
-  // Migration: set institution='both' on all admin users that don't have it yet
+  // Migration: this is a single-institution deployment (Land Tenure registry
+  // only). Collapse any legacy 'civil_status' / 'both' / missing institution
+  // values from earlier multi-institution builds onto 'land_tenure'.
   try {
     const result = await db.collection('users').updateMany(
-      { role: 'admin', institution: { $exists: false } },
-      { $set: { institution: 'both' } }
+      { $or: [{ institution: { $exists: false } }, { institution: { $nin: ['land_tenure'] } }] },
+      { $set: { institution: 'land_tenure' } }
     );
     if (result.modifiedCount > 0) {
-      logger.info(`Migrated admin users`, { count: result.modifiedCount, field: 'institution' });
+      logger.info(`Migrated users to single-institution scope`, { count: result.modifiedCount, field: 'institution' });
     }
   } catch (e) {
     logger.warn(`Migration warning: ${e.message}`);

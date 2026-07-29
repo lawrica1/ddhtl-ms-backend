@@ -17,7 +17,7 @@ const { htrLimiter } = require('../utils/rateLimiter');
 router.post(
   '/upload',
   authenticate,
-  authorize('admin', 'archivist'),
+  authorize('admin', 'field_agent'),
   htrLimiter,
   upload.single('document'),
   uploadAndProcess
@@ -27,7 +27,7 @@ router.post(
 router.post(
   '/upload-batch',
   authenticate,
-  authorize('admin', 'archivist'),
+  authorize('admin', 'field_agent'),
   htrLimiter,
   upload.array('documents', 20),
   uploadBatchAndProcess
@@ -37,7 +37,7 @@ router.post(
 router.post(
   '/classify',
   authenticate,
-  authorize('admin', 'archivist'),
+  authorize('admin', 'field_agent'),
   htrLimiter,
   upload.single('document'),
   classifyOnly
@@ -47,7 +47,7 @@ router.post(
 router.post(
   '/feedback',
   authenticate,
-  authorize('admin', 'archivist', 'clerk'),
+  authorize('admin', 'field_agent', 'verifier'),
   [
     body('documentType').isIn(['land_title']),
     body('fieldCorrections').isArray({ min: 1 }),

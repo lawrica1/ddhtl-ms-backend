@@ -191,6 +191,8 @@ const update = async (req, res, next) => {
 
     coerceDateFields(req.body);
 
+    const wasAlreadyValidated = record.htrValidated;
+
     for (const field of editableFields) {
       if (req.body[field] !== undefined) {
         changeSummary.push({ field, oldValue: record[field], newValue: req.body[field] });
@@ -200,7 +202,7 @@ const update = async (req, res, next) => {
 
     // Separation of duties: the user who scanned/uploaded cannot also validate the HTR output
     const settingValidated = req.body.htrValidated === true || req.body.htrValidated === 'true';
-    if (settingValidated && !record.htrValidated && record.imageUrl) {
+    if (settingValidated && !wasAlreadyValidated && record.imageUrl) {
       if (String(record.createdBy) === String(req.user._id)) {
         return res.status(403).json({
           message: 'Separation of duties violation: the person who scanned this document cannot also validate it. Another staff member must review and validate.',

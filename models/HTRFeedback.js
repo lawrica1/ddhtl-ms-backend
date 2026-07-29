@@ -57,6 +57,9 @@ const htrFeedbackSchema = new mongoose.Schema(
         userValue: mongoose.Schema.Types.Mixed,    // what the user saved
         confidenceScore: { type: Number, min: 0, max: 1 },
         wasCorrect: { type: Boolean },             // true if modelValue === userValue
+        // Character Error Rate: edit distance(modelValue, userValue) / len(userValue).
+        // null when userValue was empty (nothing to measure against).
+        cer: { type: Number, min: 0, max: 1, default: null },
       },
     ],
 
@@ -64,6 +67,9 @@ const htrFeedbackSchema = new mongoose.Schema(
     totalFields: { type: Number },
     correctFields: { type: Number },
     accuracyRate: { type: Number, min: 0, max: 1 }, // correctFields / totalFields
+    // Corpus-level Character Error Rate across all fields, weighted by
+    // reference (userValue) length — the metric the dissertation reports (Table 4.4).
+    characterErrorRate: { type: Number, min: 0, max: 1, default: null },
 
     // ID of the saved record (after user confirms)
     savedDocumentId: { type: mongoose.Schema.Types.ObjectId },
@@ -80,6 +86,7 @@ const htrFeedbackSchema = new mongoose.Schema(
 // Indexes for analytics queries
 htrFeedbackSchema.index({ documentType: 1, createdAt: -1 });
 htrFeedbackSchema.index({ accuracyRate: 1 });
+htrFeedbackSchema.index({ characterErrorRate: 1 });
 htrFeedbackSchema.index({ 'classification.documentCondition': 1 });
 
 module.exports = mongoose.model('HTRFeedback', htrFeedbackSchema);

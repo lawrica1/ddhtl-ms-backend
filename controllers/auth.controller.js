@@ -5,6 +5,7 @@ const mongoose = require('mongoose');
 const { validationResult } = require('express-validator');
 const User = require('../models/User');
 const { writeAuditLog, getClientIp } = require('../middleware/audit');
+const { roleLabel } = require('../utils/roleLabels');
 
 const LOCK_THRESHOLD = 5;
 const LOCK_DURATION_MS = 10 * 60 * 1000; // 10 minutes
@@ -71,7 +72,7 @@ const login = async (req, res, next) => {
     user.lastLogin = new Date();
     await user.save();
 
-    const institution = user.institution || (user.role === 'admin' ? 'both' : 'civil_status');
+    const institution = 'land_tenure';
 
     if (!process.env.JWT_SECRET) {
       throw createHttpError(503, 'Authentication service is not configured. Missing JWT_SECRET.');
@@ -93,6 +94,7 @@ const login = async (req, res, next) => {
         fullName: user.fullName,
         email: user.email,
         role: user.role,
+        roleLabel: roleLabel(user.role),
         institution,
         preferredLanguage: user.preferredLanguage,
       },
@@ -161,7 +163,7 @@ const register = async (req, res, next) => {
       return res.status(400).json({ message: 'Validation failed', errors: errors.array() });
     }
 
-    const { fullName, username, email, password, preferredLanguage, institution } = req.body;
+    const { fullName, username, email, password, preferredLanguage } = req.body;
 
     const existing = await User.findOne({
       $or: [
@@ -180,8 +182,8 @@ const register = async (req, res, next) => {
       username: username.toLowerCase().trim(),
       email: email.toLowerCase().trim(),
       passwordHash,
-      role: 'clerk',
-      institution: institution || 'civil_status',
+      role: 'verifier',
+      institution: 'land_tenure',
       preferredLanguage: preferredLanguage || 'en',
       isActive: false,
     });
@@ -217,7 +219,7 @@ const forgotPassword = async (req, res, next) => {
     // e.g. `${process.env.CLIENT_URL}/reset-password?token=${token}`
     if (process.env.NODE_ENV === 'development') {
       console.log(`[DEV] Password reset token for ${user.email}: ${token}`);
-      console.log(`[DEV] Reset URL: ${process.env.CLIENT_URL || 'http://localhost:5174'}/reset-password?token=${token}`);
+      console.log(`[DEV] Reset URL: ${process.env.CLIENT_URL || 'http://localhost:5175'}/reset-password?token=${token}`);
     }
 
     res.json({ message: 'If that email is registered you will receive a reset link.' });

@@ -22,7 +22,7 @@ router.use(authenticate);
 // POST /api/training/examples — upload a labeled training image
 router.post(
   '/examples',
-  authorize('admin', 'archivist'),
+  authorize('admin', 'field_agent'),
   upload.single('image'),
   [
     body('documentType').isIn(['land_title']),
@@ -35,7 +35,7 @@ router.post(
 // no field labels yet (labeled later by an admin during verification)
 router.post(
   '/examples/batch',
-  authorize('admin', 'archivist'),
+  authorize('admin', 'field_agent'),
   upload.array('images', 20),
   [
     body('documentType').isIn(['land_title']),
@@ -46,7 +46,7 @@ router.post(
 );
 
 // GET /api/training/examples — list examples (with filters)
-router.get('/examples', authorize('admin', 'archivist'), listExamples);
+router.get('/examples', authorize('admin', 'field_agent'), listExamples);
 
 // PUT /api/training/examples/:id — verify, update fields, set quality score
 router.put(

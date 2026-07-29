@@ -45,6 +45,18 @@ const withRetry = async (fn, maxAttempts = MAX_ATTEMPTS_PER_MODEL, baseDelayMs =
 };
 
 /**
+ * True for errors caused by the responseSchema itself being rejected or too
+ * complex for Gemini's constrained-decoding solver (as opposed to a genuine
+ * model/network/auth failure) — these should fall back to plain prompting
+ * rather than being treated as a hard failure.
+ */
+const isSchemaError = (err) =>
+  err.status === 400 ||
+  err.message?.includes('responseSchema') ||
+  err.message?.includes('INVALID_ARGUMENT') ||
+  err.message?.toLowerCase().includes('schema');
+
+/**
  * Returns true for errors that indicate the model itself is unavailable
  * (not found, permission denied, deprecated, etc.) so we can try the next one.
  */
@@ -118,11 +130,12 @@ A LAND CERTIFICATE (land_title) has ALL or MOST of these characteristics:
 - May contain sections: "Bordereau Analytique / Abstract", "Premier Feuillet", boundary descriptions (Nord/North, Sud/South, Est/East, Ouest/West)
 - Issued by the Cameroonian land registry (Conservation Foncière)
 
-Classify as "unknown" if:
-- The document is NOT pink or does NOT have land title headers
-- It is a different document type (ID card, birth certificate, receipt, contract, photo, etc.)
-- The image is too blurry or dark to identify clearly (confidence < 0.4)
-- It is a blank page or non-document image
+Classify as "unknown" ONLY if:
+- It is clearly a different, identifiable document type (ID card, birth certificate, receipt, contract, ordinary photo, etc.)
+- It is a blank page or a non-document image (e.g. a photo of a person, a wall, a random object)
+- There is genuinely NO discernible land-certificate characteristic anywhere in the image (no pink/reddish tone, no bilingual layout, no stamps, no dotted underlines)
+
+Do NOT classify as "unknown" just because the image is blurry, dark, tilted, or hard to read. If you can still make out ANY land-certificate characteristics — a pink/reddish paper tone, bilingual French/English layout, official stamps or seals, dotted underlines for handwritten values — classify it as "land_title" with reduced confidence and set documentCondition to "poor". A human verifier reviews every extracted field regardless of confidence (this system never auto-approves), so it is always better to attempt extraction on a poor-quality land certificate than to reject it outright.
 
 Return ONLY this JSON object:
 {
@@ -134,10 +147,11 @@ Return ONLY this JSON object:
 }
 
 Rules:
-- Be strict: only classify as land_title when you clearly see land certificate characteristics
-- confidence 0.9-1.0: unmistakably a land certificate
-- confidence 0.6-0.89: likely a land certificate but some features unclear
-- confidence below 0.5: uncertain — return "unknown"
+- Be strict about DOCUMENT TYPE (pink paper + land title structure), but lenient about IMAGE QUALITY. Poor lighting/focus/angle should lower confidence and set documentCondition:"poor" — it should NOT by itself force "unknown".
+- confidence 0.9-1.0: unmistakably a land certificate, clearly legible
+- confidence 0.6-0.89: likely a land certificate but some features unclear or image quality is reduced
+- confidence 0.3-0.59: hard to read, but visible cues (pink tone, layout, stamps) suggest it is probably a land certificate — still classify as "land_title", documentCondition "poor"
+- confidence below 0.3: no discernible land-certificate characteristics at all, or clearly a different kind of document — classify as "unknown"
 - Return ONLY valid JSON. No explanation, no markdown, no code block.`;
 
 const LAND_TITLE_JSON_SHAPE = `{
@@ -431,9 +445,9 @@ const runHTR = async (base64Image, mimeType, documentType, fewShotExamples = [])
         parts.push({ text: `Correct output:\n${JSON.stringify(expectedOutput, null, 2)}\n` });
       });
       parts.push({ text: '\nNow extract from this document using the same format:\n' });
-      parts.push(prompt);
+      parts.push({ text: prompt });
     } else {
-      parts.push(prompt);
+      parts.push({ text: prompt });
     }
 
     parts.push({ inlineData: { data: base64Image, mimeType } });
@@ -450,7 +464,7 @@ const runHTR = async (base64Image, mimeType, documentType, fewShotExamples = [])
       return JSON.parse(result.response.text());
     } catch (schemaErr) {
       // Fallback to prompt-based extraction if responseSchema is unsupported
-      if (schemaErr.message?.includes('responseSchema') || schemaErr.message?.includes('INVALID_ARGUMENT')) {
+      if (isSchemaError(schemaErr)) {
         console.warn('responseSchema not supported by this model, falling back to prompt-based extraction');
         const result = await model.generateContent(parts);
         return parseJSON(result.response.text());
@@ -503,7 +517,7 @@ const runMultiPageHTR = async (pages, documentType, fewShotExamples = []) => {
       });
       return JSON.parse(result.response.text());
     } catch (schemaErr) {
-      if (schemaErr.message?.includes('responseSchema') || schemaErr.message?.includes('INVALID_ARGUMENT')) {
+      if (isSchemaError(schemaErr)) {
         console.warn('responseSchema not supported by this model, falling back to prompt-based extraction');
         const result = await model.generateContent(parts);
         return parseJSON(result.response.text());

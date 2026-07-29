@@ -6,9 +6,9 @@ const request = require('supertest');
 const app = require('../../app');
 const { makeToken } = require('../helpers/authHelper');
 
-const { token: adminToken } = makeToken({ role: 'admin', institution: 'both' });
-const { token: clerkToken } = makeToken({ role: 'clerk', institution: 'land_tenure' });
-const { token: archivistToken } = makeToken({ role: 'archivist', institution: 'land_tenure' });
+const { token: adminToken } = makeToken({ role: 'admin', institution: 'land_tenure' });
+const { token: clerkToken } = makeToken({ role: 'verifier', institution: 'land_tenure' });
+const { token: archivistToken } = makeToken({ role: 'field_agent', institution: 'land_tenure' });
 
 const BASE = '/api/reports';
 

@@ -1,6 +1,6 @@
 /**
  * Role-Based Access Control middleware factory.
- * Usage: authorize('admin') or authorize('admin', 'clerk')
+ * Usage: authorize('admin') or authorize('admin', 'verifier')
  *
  * Must be used AFTER authenticate middleware (requires req.user).
  */
@@ -20,9 +20,10 @@ const authorize = (...allowedRoles) => {
 
 /**
  * Institution-Based Access Control middleware factory.
- * Usage: authorizeInstitution('civil_status') or authorizeInstitution('land_tenure')
+ * Usage: authorizeInstitution('land_tenure')
  *
- * Users with institution='both' (admins) always pass.
+ * Single-institution deployment — kept as a defensive check rather than
+ * removed, in case a future deployment reintroduces multiple institutions.
  * Must be used AFTER authenticate middleware.
  */
 const authorizeInstitution = (...allowedInstitutions) => {
@@ -30,7 +31,6 @@ const authorizeInstitution = (...allowedInstitutions) => {
     if (!req.user) {
       return res.status(401).json({ message: 'Authentication required.' });
     }
-    if (req.user.institution === 'both') return next();
     if (!allowedInstitutions.includes(req.user.institution)) {
       return res.status(403).json({
         message: 'Access denied. This resource belongs to a different institution.',

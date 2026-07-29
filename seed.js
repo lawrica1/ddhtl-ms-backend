@@ -14,7 +14,7 @@ const ADMIN = {
   email: 'admin@registry.cm',
   password: 'Admin@1234',   // Change immediately after first login
   role: 'admin',
-  institution: 'both',
+  institution: 'land_tenure',
   preferredLanguage: 'en',
 };
 
